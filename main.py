@@ -3,7 +3,7 @@ import os
 import cv2
 import numpy as np
 from coins import detect_coins
-from banknotes import load_refs, detect_banknotes
+from banknotes import load_refs, detect_banknotes, banknotlari_bul
 
 UZUN_KENAR = 1600
 
@@ -55,6 +55,11 @@ def main():
         for kutu, deger, yuz, puan in notlar:
             print(f"Banknot: {deger} TL ({yuz}, puan {puan})" if deger
                   else f"Banknot: tanınamadı (puan {puan})")
+            cv2.fillPoly(calisma, [kutu.astype(np.int32)], (0, 0, 0))
+
+    if args.mode == "coins":
+        # Sadece madeni para modunda da banknotları karart (değerlerini sayma)
+        for kutu, _, _, _ in detect_banknotes(img, load_refs())[0]:
             cv2.fillPoly(calisma, [kutu.astype(np.int32)], (0, 0, 0))
 
     if args.mode in ("coins", "all"):

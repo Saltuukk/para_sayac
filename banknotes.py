@@ -99,10 +99,15 @@ def detect_banknotes(img, refs):
     for kutu, duz in banknotlari_bul(img):
         puanlar = siniflandir(duz, refs)
         sirali = sorted(puanlar.items(), key=lambda kv: kv[1][0], reverse=True)
-        (deger, (p1, yuz)), (_, (p2, _)) = sirali[0], sirali[1]
-        if p1 >= MIN_PUAN and p1 >= MIN_ORAN * max(p2, 1):
+        if not sirali:
+            continue                  # hiçbir referansla eşleşme yok: banknot değil
+        deger, (p1, yuz) = sirali[0]
+        p2 = sirali[1][1][0] if len(sirali) > 1 else 0
+        if p1 < MIN_PUAN:
+            continue                  # hiçbir referansa benzemiyor: banknot değil
+        if p1 >= MIN_ORAN * max(p2, 1):
             toplam += deger
             sonuclar.append((kutu, deger, yuz, p1))
         else:
-            sonuclar.append((kutu, None, None, p1))
+            sonuclar.append((kutu, None, None, p1))   # benziyor ama emin değil
     return sonuclar, toplam
