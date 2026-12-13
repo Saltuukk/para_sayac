@@ -56,6 +56,10 @@ with sol:
     st.image(cv2.cvtColor(cikti, cv2.COLOR_BGR2RGB), caption="Sonuç")
 with sag:
     st.metric("Toplam", f"{toplam:.2f} TL")
+    ok, buf = cv2.imencode(".jpg", cikti)
+    if ok:
+        st.download_button("Sonucu indir (JPG)", buf.tobytes(),
+                           file_name="sonuc.jpg", mime="image/jpeg")
     if notlar:
         st.subheader("Banknotlar")
         for kutu, deger, yuz, puan in notlar:
